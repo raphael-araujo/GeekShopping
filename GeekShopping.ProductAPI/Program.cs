@@ -1,5 +1,6 @@
 using GeekShopping.ProductAPI.Config;
 using GeekShopping.ProductAPI.Model.Context;
+using GeekShopping.ProductAPI.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -9,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 var mappingConfig = MappingConfig.RegisterMaps(new LoggerFactory()).CreateMapper();
 builder.Services.AddSingleton(mappingConfig);
+
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

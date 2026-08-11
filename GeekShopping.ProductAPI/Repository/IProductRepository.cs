@@ -4,10 +4,10 @@ namespace GeekShopping.ProductAPI.Repository
 {
     public interface IProductRepository
     {
-        Task<IEnumerable<ProductVO>> FindAll();
-        Task<ProductVO> FindById(int id);
-        Task<ProductVO> Create(ProductVO product);
-        Task<ProductVO> Update(ProductVO product);
-        Task<bool> Delete(int id);
+        Task<IEnumerable<ProductResponseVO>> FindAll();
+        Task<ProductResponseVO> FindById(long id);
+        Task<ProductResponseVO> Create(ProductVO product);
+        Task<ProductResponseVO> Update(long id, ProductVO product);
+        Task<bool> Delete(long id);
     }
 }

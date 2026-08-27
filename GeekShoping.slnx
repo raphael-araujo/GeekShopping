@@ -3,6 +3,7 @@
     <Project Path="GeekShopping.Web/GeekShopping.Web.csproj" />
   </Folder>
   <Folder Name="/Services/">
+    <Project Path="GeekShopping.IdentityServer/GeekShopping.IdentityServer.csproj" Id="1381ffb9-9d6f-462e-9708-fdcf719c4c4c" />
     <Project Path="GeekShopping.ProductAPI/GeekShopping.ProductAPI.csproj" Id="554f5496-54eb-4eae-a089-3948cf4db454" />
   </Folder>
 </Solution>

@@ -12,7 +12,12 @@ namespace GeekShopping.IdentityServer.Configuration
         [
             new IdentityResources.OpenId(),
             new IdentityResources.Email(),
-            new IdentityResources.Profile()
+            new IdentityResources.Profile(),
+            new IdentityResource(
+                name: "roles",
+                displayName: "User Roles",
+                userClaims: ["role"]
+            )
         ];
 
         public static IEnumerable<ApiScope> ApiScopes =>
@@ -44,8 +49,10 @@ namespace GeekShopping.IdentityServer.Configuration
                     IdentityServerConstants.StandardScopes.OpenId,
                     IdentityServerConstants.StandardScopes.Profile,
                     IdentityServerConstants.StandardScopes.Email,
+                    "roles",
                     "geek_shopping"
-                ]
+                ],
+                AlwaysIncludeUserClaimsInIdToken = true
             }
         ];
     }

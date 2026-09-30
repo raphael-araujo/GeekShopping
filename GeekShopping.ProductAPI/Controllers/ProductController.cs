@@ -13,7 +13,6 @@ namespace GeekShopping.ProductAPI.Controllers
         private readonly IProductRepository _repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
         [HttpGet]
-        [Authorize]
         public async Task<ActionResult<IEnumerable<ProductResponseVO>>> FindAll()
         {
             var products = await _repository.FindAll();

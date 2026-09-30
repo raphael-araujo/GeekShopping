@@ -1,15 +1,21 @@
 using GeekShopping.Web.Models;
+using GeekShopping.Web.Services.IServices;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace GeekShopping.Web.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(IProductService productService) : Controller
     {
-        public IActionResult Index()
+        private readonly IProductService _productService = productService;
+
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var token = await HttpContext.GetTokenAsync("access_token");
+            var products = await _productService.FindAllProducts(token);
+            return View(products);
         }
 
         public IActionResult Privacy()

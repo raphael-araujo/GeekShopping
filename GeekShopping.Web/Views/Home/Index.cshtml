@@ -1,8 +1,40 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model IEnumerable<GeekShopping.Web.Models.ProductModel>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<style>
+    .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+
+<form>
+    <div class="container">
+        <div class="row gy-4">
+            @foreach (var product in Model)
+            {
+                <div class="col-12 col-md-4 d-flex align-items-stretch">
+                    <div class="p-0 my-3 border w-100">
+                        <div class="card w-100 h-100">
+                            <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name">
+                            <div class="card-body d-flex flex-column">
+                                <h3 class="card-title text-success">@product.SubstringName()</h3>
+                                <span class="badge badge-light mb-2">@product.CategoryName</span>
+                                <p class="card-text">@Html.Raw(product.SubstringDescription())</p>
+
+                                <div class="row mt-auto">
+                                    <div class="col pt-1">
+                                        <span style="font-size:23px;">@string.Format("{0:c}", product.Price)</span>
+                                    </div>
+                                    <div class="col">
+                                        <a asp-action="Details" asp-route-id="@product.Id"
+                                           class="btn btn-success form-control">Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</form>

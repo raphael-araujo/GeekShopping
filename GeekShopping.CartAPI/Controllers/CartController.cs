@@ -1,0 +1,57 @@
+﻿using GeekShopping.CartAPI.Data.ValueObjects;
+using GeekShopping.CartAPI.Repository;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GeekShopping.CartAPI.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class CartController(ICartRepository cartRepository) : ControllerBase
+    {
+        private readonly ICartRepository _cartRepository = cartRepository ?? throw new ArgumentNullException(nameof(cartRepository));
+
+        [HttpGet("find-cart/{userId}")]
+        public async Task<ActionResult<CartVO>> FindById(string userId)
+        {
+            var cart = await _cartRepository.FindCartByUserId(userId);
+            if (cart == null)
+                return NotFound();
+            return Ok(cart);
+        }
+
+        [HttpPost("add-cart")]
+        public async Task<ActionResult<CartVO>> AddCart([FromBody] CartVO cartVo)
+        {
+            if (cartVo == null)
+                return BadRequest();
+
+            var addedCart = await _cartRepository.SaveOrUpdateCart(cartVo);
+            if (addedCart == null)
+                return BadRequest();
+
+            return Ok(addedCart);
+        }
+
+        [HttpPut("update-cart/{id}")]
+        public async Task<ActionResult<CartVO>> UpdateCart(long id, [FromBody] CartVO cartVo)
+        {
+            if (cartVo == null)
+                return BadRequest();
+
+            var updatedCart = await _cartRepository.SaveOrUpdateCart(cartVo);
+            if (updatedCart == null)
+                return BadRequest();
+
+            return Ok(updatedCart);
+        }
+
+        [HttpDelete("remove-cart/{id}")]
+        public async Task<ActionResult<bool>> RemoveFromCart(long id)
+        {
+            var status = await _cartRepository.RemoveFromCart(id);
+            if (!status)
+                return BadRequest();
+            return Ok(status);
+        }
+    }
+}

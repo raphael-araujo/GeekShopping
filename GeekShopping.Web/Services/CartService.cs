@@ -1,34 +1,51 @@
 ﻿using GeekShopping.Web.Models;
 using GeekShopping.Web.Services.IServices;
+using GeekShopping.Web.Utils;
+using System.Net.Http.Headers;
 
 namespace GeekShopping.Web.Services
 {
     public class CartService(HttpClient client) : ICartService
     {
         private readonly HttpClient _client = client ?? throw new ArgumentNullException(nameof(client));
-        private const string BasePath = "api/v1/Cart";
+        private const string BasePath = "api/v1/cart";
 
         public async Task<CartViewModel> FindCartByUserId(string userId, string token)
         {
-            throw new NotImplementedException();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await _client.GetAsync($"{BasePath}/find-cart/{userId}");
+            response.EnsureSuccessStatusCode();
+            return await response.ReadContentAs<CartViewModel>();
         }
 
-        public async Task<CartViewModel> AddItemToCart(CartViewModel cart, string token)
+        public async Task<CartViewModel> AddItemToCart(CartViewModel model, string token)
         {
-            throw new NotImplementedException();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await _client.PostAsJson($"{BasePath}/add-cart", model);
+            if (response.IsSuccessStatusCode)
+                return await response.ReadContentAs<CartViewModel>();
+            else throw new Exception("Something went wrong when calling API");
         }
 
-        public async Task<CartViewModel> UpdateCart(CartViewModel cart, string token)
+        public async Task<CartViewModel> UpdateCart(CartViewModel model, string token)
         {
-            throw new NotImplementedException();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await _client.PutAsJson($"{BasePath}/update-cart", model);
+            if (response.IsSuccessStatusCode)
+                return await response.ReadContentAs<CartViewModel>();
+            throw new HttpRequestException("Error while updating cart");
         }
 
-        public async Task<bool> RemoveFromCart(long cartDetailsId, string token)
+        public async Task<bool> RemoveFromCart(long cartId, string token)
         {
-            throw new NotImplementedException();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await _client.DeleteAsync($"{BasePath}/remove-cart/{cartId}");
+            if (response.IsSuccessStatusCode)
+                return await response.ReadContentAs<bool>();
+            throw new HttpRequestException("Error while removing item from cart");
         }
 
-        public async Task<bool> ApplyCoupon(CartViewModel cart, string couponCode, string token)
+        public async Task<bool> ApplyCoupon(CartViewModel model, string couponCode, string token)
         {
             throw new NotImplementedException();
         }

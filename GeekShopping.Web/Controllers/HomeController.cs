@@ -7,9 +7,10 @@ using System.Diagnostics;
 
 namespace GeekShopping.Web.Controllers
 {
-    public class HomeController(IProductService productService) : Controller
+    public class HomeController(IProductService productService, ICartService cartService) : Controller
     {
         private readonly IProductService _productService = productService;
+        private readonly ICartService _cartService = cartService;
 
         public async Task<IActionResult> Index()
         {
@@ -23,6 +24,39 @@ namespace GeekShopping.Web.Controllers
             var token = await HttpContext.GetTokenAsync("access_token");
             var product = await _productService.FindProductById(id, token);
             return View(product);
+        }
+
+        [HttpPost]
+        [ActionName("Details")]
+        [Authorize]
+        public async Task<IActionResult> DetailsPost(ProductViewModel model)
+        {
+            var token = await HttpContext.GetTokenAsync("access_token");
+
+            CartViewModel cart = new()
+            {
+                CartHeader = new CartHeaderViewModel
+                {
+                    UserId = User.Claims.Where(u => u.Type == "sub")?.FirstOrDefault()?.Value
+                }
+            };
+
+            CartDetailViewModel cartDetail = new()
+            {
+                Count = model.Count,
+                ProductId = model.Id,
+                Product = await _productService.FindProductById(model.Id, token)
+            };
+
+            List<CartDetailViewModel> cartDetails = [cartDetail];
+            cart.CartDetails = cartDetails;
+
+            var response = await _cartService.AddItemToCart(cart, token);
+            if (response != null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            return View(model);
         }
 
         public IActionResult Privacy()

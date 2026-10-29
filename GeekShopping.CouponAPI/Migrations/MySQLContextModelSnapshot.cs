@@ -43,6 +43,26 @@ namespace GeekShopping.CouponAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("coupons");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            CouponCode = "10OFF",
+                            DiscountAmount = 10.0m
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            CouponCode = "15OFF",
+                            DiscountAmount = 15.0m
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            CouponCode = "20OFF",
+                            DiscountAmount = 20.0m
+                        });
                 });
 #pragma warning restore 612, 618
         }

@@ -1,5 +1,6 @@
 using GeekShopping.CouponAPI.Config;
 using GeekShopping.CouponAPI.Model.Context;
+using GeekShopping.CouponAPI.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -11,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 var mappingConfig = MappingConfig.RegisterMaps(new LoggerFactory()).CreateMapper();
 builder.Services.AddSingleton(mappingConfig);
 
-//builder.Services.AddScoped<ICouponRepository, CouponRepository>();
+builder.Services.AddScoped<ICouponRepository, CouponRepository>();
 
 builder.Services.AddControllers();
 

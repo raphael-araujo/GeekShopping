@@ -11,7 +11,7 @@ namespace GeekShopping.CouponAPI.Controllers
     {
         private readonly ICouponRepository _repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
-        [HttpGet("couponCode")]
+        [HttpGet("{couponCode}")]
         [Authorize]
         public async Task<ActionResult<CouponVO>> GetCouponByCouponCode(string couponCode)
         {

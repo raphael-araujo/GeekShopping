@@ -1,4 +1,5 @@
 ﻿using GeekShopping.CartAPI.Data.ValueObjects;
+using GeekShopping.CartAPI.Messages;
 using GeekShopping.CartAPI.Repository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -70,6 +71,18 @@ namespace GeekShopping.CartAPI.Controllers
             if (!status)
                 return BadRequest();
             return Ok(status);
+        }
+
+        [HttpPost("checkout")]
+        public async Task<ActionResult<CheckoutHeaderVO>> Checkout([FromBody] CheckoutHeaderVO checkoutHeaderVo)
+        {
+            var cart = await _cartRepository.FindCartByUserId(checkoutHeaderVo.UserId);
+            if (cart == null)
+                return NotFound();
+            checkoutHeaderVo.CartDetails = cart.CartDetails;
+            checkoutHeaderVo.DateTime = DateTime.Now;
+
+            return Ok(checkoutHeaderVo);
         }
     }
 }

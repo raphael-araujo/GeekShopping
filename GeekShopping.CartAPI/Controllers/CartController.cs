@@ -1,5 +1,6 @@
 ﻿using GeekShopping.CartAPI.Data.ValueObjects;
 using GeekShopping.CartAPI.Messages;
+using GeekShopping.CartAPI.RabbitMQSender;
 using GeekShopping.CartAPI.Repository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,9 +8,10 @@ namespace GeekShopping.CartAPI.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class CartController(ICartRepository cartRepository) : ControllerBase
+    public class CartController(ICartRepository cartRepository, IRabbitMQMessageSender rabbitMQMessageSender) : ControllerBase
     {
         private readonly ICartRepository _cartRepository = cartRepository ?? throw new ArgumentNullException(nameof(cartRepository));
+        private readonly IRabbitMQMessageSender _rabbitMQMessageSender = rabbitMQMessageSender ?? throw new ArgumentNullException(nameof(rabbitMQMessageSender));
 
         [HttpGet("find-cart/{userId}")]
         public async Task<ActionResult<CartVO>> FindById(string userId)
@@ -76,12 +78,17 @@ namespace GeekShopping.CartAPI.Controllers
         [HttpPost("checkout")]
         public async Task<ActionResult<CheckoutHeaderVO>> Checkout([FromBody] CheckoutHeaderVO checkoutHeaderVo)
         {
+            if (checkoutHeaderVo?.UserId == null)
+                return BadRequest();
+
             var cart = await _cartRepository.FindCartByUserId(checkoutHeaderVo.UserId);
             if (cart == null)
                 return NotFound();
             checkoutHeaderVo.CartDetails = cart.CartDetails;
             checkoutHeaderVo.DateTime = DateTime.Now;
 
+            // Send Message to RabbitMQ
+             await _rabbitMQMessageSender.SendMessageAsync(checkoutHeaderVo, "checkoutqueue");
             return Ok(checkoutHeaderVo);
         }
     }

@@ -1,19 +1,13 @@
-using GeekShopping.OrderAPI.Config;
 using GeekShopping.OrderAPI.Model.Context;
-using GeekShopping.OrderAPI.RabbitMQSender;
 using GeekShopping.OrderAPI.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
-var mappingConfig = MappingConfig.RegisterMaps(new LoggerFactory()).CreateMapper();
-builder.Services.AddSingleton(mappingConfig);
-
-builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 builder.Services.AddControllers();
 
@@ -61,6 +55,13 @@ var mysqlConnection = builder.Configuration.GetSection("ConnectionStrings")["MyS
 
 builder.Services.AddDbContext<MySQLContext>(options =>
     options.UseMySql(mysqlConnection, new MySqlServerVersion(new Version(8, 0, 33))));
+
+var dbBuilder = new DbContextOptionsBuilder<MySQLContext>();
+dbBuilder.UseMySql(mysqlConnection,
+            new MySqlServerVersion(
+                new Version(8, 0, 33)));
+
+builder.Services.AddSingleton(new OrderRepository(dbBuilder.Options));
 
 var app = builder.Build();
 

@@ -9,6 +9,7 @@
     <Project Path="GeekShopping.CartAPI/GeekShopping.CartAPI.csproj" Id="f174bae0-975a-458b-8c94-d526ecbd1009" />
     <Project Path="GeekShopping.CouponAPI/GeekShopping.CouponAPI.csproj" />
     <Project Path="GeekShopping.IdentityServer/GeekShopping.IdentityServer.csproj" Id="1381ffb9-9d6f-462e-9708-fdcf719c4c4c" />
+    <Project Path="GeekShopping.OrderAPI/GeekShopping.OrderAPI.csproj" Id="c7bee662-ff0e-42e0-8cb7-ed4aa188b18e" />
     <Project Path="GeekShopping.ProductAPI/GeekShopping.ProductAPI.csproj" Id="554f5496-54eb-4eae-a089-3948cf4db454" />
   </Folder>
 </Solution>

@@ -28,7 +28,7 @@ namespace GeekShopping.OrderAPI.Model
         public DateTime PurchaseDate { get; set; }
         
         [Column("order_time")]
-        public string? OrderTime { get; set; }
+        public DateTime? OrderTime { get; set; }
 
         [Column("phone_number")]
         public string? Phone { get; set; }
@@ -48,7 +48,7 @@ namespace GeekShopping.OrderAPI.Model
         [Column("total_items")]
         public int CartTotalItems { get; set; }
 
-        public IEnumerable<OrderDetail>? OrderDetails { get; set; }
+        public List<OrderDetail>? OrderDetails { get; set; }
 
         [Column("payment_status")]
         public bool? PaymentStatus { get; set; }

@@ -8,9 +8,10 @@ namespace GeekShopping.CartAPI.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class CartController(ICartRepository cartRepository, IRabbitMQMessageSender rabbitMQMessageSender) : ControllerBase
+    public class CartController(ICartRepository cartRepository, IRabbitMQMessageSender rabbitMQMessageSender, ICouponRepository couponRepository) : ControllerBase
     {
         private readonly ICartRepository _cartRepository = cartRepository ?? throw new ArgumentNullException(nameof(cartRepository));
+        private readonly ICouponRepository _couponRepository = couponRepository ?? throw new ArgumentNullException(nameof(couponRepository));
         private readonly IRabbitMQMessageSender _rabbitMQMessageSender = rabbitMQMessageSender ?? throw new ArgumentNullException(nameof(rabbitMQMessageSender));
 
         [HttpGet("find-cart/{userId}")]
@@ -78,12 +79,21 @@ namespace GeekShopping.CartAPI.Controllers
         [HttpPost("checkout")]
         public async Task<ActionResult<CheckoutHeaderVO>> Checkout([FromBody] CheckoutHeaderVO checkoutHeaderVo)
         {
+            string token = Request.Headers.Authorization;
+
             if (checkoutHeaderVo?.UserId == null)
                 return BadRequest();
 
             var cart = await _cartRepository.FindCartByUserId(checkoutHeaderVo.UserId);
             if (cart == null)
                 return NotFound();
+
+            if (!string.IsNullOrEmpty(checkoutHeaderVo.CouponCode))
+            {
+                var coupon = await _couponRepository.FindCouponByCouponCode(checkoutHeaderVo.CouponCode, token);
+                if (checkoutHeaderVo.DiscountAmount != coupon.DiscountAmount)
+                    return StatusCode(412);
+            }
             checkoutHeaderVo.CartDetails = cart.CartDetails;
             checkoutHeaderVo.DateTime = DateTime.Now;
 

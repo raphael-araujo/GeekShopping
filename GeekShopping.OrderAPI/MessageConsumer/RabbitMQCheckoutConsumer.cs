@@ -1,16 +1,18 @@
 ﻿using GeekShopping.OrderAPI.Messages;
 using GeekShopping.OrderAPI.Model;
+using GeekShopping.OrderAPI.RabbitMQSender;
 using GeekShopping.OrderAPI.Repository;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace GeekShopping.OrderAPI.MessageConsumer
 {
-    public class RabbitMQCheckoutConsumer(OrderRepository repository) : BackgroundService
+    public class RabbitMQCheckoutConsumer(OrderRepository repository, IRabbitMQMessageSender rabbitMQMessageSender) : BackgroundService
     {
         private readonly OrderRepository _repository = repository;
         private IConnection? _connection;
         private IChannel? _channel;
+        private readonly IRabbitMQMessageSender _rabbitMQMessageSender = rabbitMQMessageSender;
         private readonly ConnectionFactory factory = new()
         {
             HostName = "localhost",
@@ -25,11 +27,11 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             _connection = await factory.CreateConnectionAsync(stoppingToken);
             _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
             await _channel.QueueDeclareAsync(
-                queue: "checkoutqueue", 
-                durable: true, 
-                exclusive:  false,
-                autoDelete: false, 
-                arguments: null, 
+                queue: "checkoutqueue",
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null,
                 cancellationToken: stoppingToken);
 
             var consumer = new AsyncEventingBasicConsumer(_channel);
@@ -86,6 +88,26 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             }
 
             await _repository.AddOrder(order);
+
+            PaymentVO payment = new()
+            {
+                Name = $"{order.FirstName} {order.LastName}",
+                CardNumber = order.CardNumber,
+                CVV = order.CVV,
+                ExpiryMonthYear = order.ExpiryMonthYear,
+                OrderId = order.Id,
+                PurchaseAmount = order.PurchaseAmount,
+                Email = order.Email
+            };
+            try
+            {
+                await _rabbitMQMessageSender.SendMessageAsync(payment, "orderpaymentprocessqueue");
+            }
+            catch (Exception ex)
+            {
+                // Log the exception or handle it as needed
+                throw new Exception("Could not send message to RabbitMQ", ex);
+            }
         }
     }
 }

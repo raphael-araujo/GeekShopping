@@ -5,11 +5,15 @@
   <Folder Name="/Integration/">
     <Project Path="GeekShopping.MessageBus/GeekShopping.MessageBus.csproj" Id="74d8febc-be56-4bd8-ae8e-e74b6b7b462d" />
   </Folder>
+  <Folder Name="/Payments/">
+    <Project Path="GeekShopping.PaymentProcessor/GeekShopping.PaymentProcessor.csproj" Id="88a6d783-3ba3-4cac-960f-37c4168f6c8f" />
+  </Folder>
   <Folder Name="/Services/">
     <Project Path="GeekShopping.CartAPI/GeekShopping.CartAPI.csproj" Id="f174bae0-975a-458b-8c94-d526ecbd1009" />
     <Project Path="GeekShopping.CouponAPI/GeekShopping.CouponAPI.csproj" />
     <Project Path="GeekShopping.IdentityServer/GeekShopping.IdentityServer.csproj" Id="1381ffb9-9d6f-462e-9708-fdcf719c4c4c" />
     <Project Path="GeekShopping.OrderAPI/GeekShopping.OrderAPI.csproj" Id="c7bee662-ff0e-42e0-8cb7-ed4aa188b18e" />
+    <Project Path="GeekShopping.PaymentAPI/GeekShopping.PaymentAPI.csproj" Id="c3d5a9f6-372a-4c6e-97d3-8a23303fd821" />
     <Project Path="GeekShopping.ProductAPI/GeekShopping.ProductAPI.csproj" Id="554f5496-54eb-4eae-a089-3948cf4db454" />
   </Folder>
 </Solution>

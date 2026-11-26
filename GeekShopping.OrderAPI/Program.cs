@@ -66,6 +66,8 @@ builder.Services.AddSingleton(new OrderRepository(dbBuilder.Options));
 
 builder.Services.AddHostedService<RabbitMQCheckoutConsumer>();
 
+builder.Services.AddHostedService<RabbitMQPaymentConsumer>();
+
 builder.Services.AddSingleton<IRabbitMQMessageSender, RabbitMQMessageSender>();
 
 var app = builder.Build();

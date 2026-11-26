@@ -15,7 +15,7 @@ namespace GeekShopping.CartAPI.Repository
         {
             Cart cart = new()
             {
-                CartHeader = await _context.CartHeaders.FirstOrDefaultAsync(c => c.UserId == userId)
+                CartHeader = await _context.CartHeaders.FirstOrDefaultAsync(c => c.UserId == userId) ?? new CartHeader() { UserId = userId }
             };
             cart.CartDetails = _context.CartDetails
                 .Where(c => c.CartHeaderId == cart.CartHeader.Id)
@@ -26,6 +26,15 @@ namespace GeekShopping.CartAPI.Repository
         public async Task<CartVO> SaveOrUpdateCart(CartVO cartVo)
         {
             Cart cart = _mapper.Map<Cart>(cartVo);
+
+            if (cart.CartHeader == null)
+            {
+                throw new ArgumentException("Cart header is required.", nameof(cartVo));
+            }
+
+            cart.CartHeader.CouponCode = string.IsNullOrWhiteSpace(cart.CartHeader.CouponCode)
+                ? string.Empty
+                : cart.CartHeader.CouponCode.Trim();
 
             // Check if the product is already saved in the database if it is not, then add it to the database
             var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == cartVo.CartDetails.FirstOrDefault().ProductId);

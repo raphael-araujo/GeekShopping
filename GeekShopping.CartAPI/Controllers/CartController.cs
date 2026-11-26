@@ -98,7 +98,10 @@ namespace GeekShopping.CartAPI.Controllers
             checkoutHeaderVo.DateTime = DateTime.Now;
 
             // Send Message to RabbitMQ
-             await _rabbitMQMessageSender.SendMessageAsync(checkoutHeaderVo, "checkoutqueue");
+            await _rabbitMQMessageSender.SendMessageAsync(checkoutHeaderVo, "checkoutqueue");
+
+            await _cartRepository.ClearCart(checkoutHeaderVo.UserId);
+
             return Ok(checkoutHeaderVo);
         }
     }

@@ -12,25 +12,24 @@ namespace GeekShopping.PaymentAPI.RabbitMQSender
         private readonly string _userName = "guest";
         private readonly string _password = "guest";
         private IConnection? _connection;
+        private const string ExchangeName = "FanoutPaymentUpdateExchange";
 
-        public async Task SendMessageAsync(BaseMessage message, string queueName)
+        public async Task SendMessageAsync(BaseMessage message)
         {
             if (await ConnectionExists())
             {
                 await using var channel = await _connection.CreateChannelAsync();
 
-                await channel.QueueDeclareAsync(
-                    queue: queueName,
-                    durable: true,
-                    exclusive: false,
-                    autoDelete: false,
-                    arguments: null);
+                await channel.ExchangeDeclareAsync(
+                    exchange: ExchangeName,
+                    type: ExchangeType.Fanout,
+                    durable: false);
 
                 byte[] body = GetMessageAsByteArray(message);
 
                 await channel.BasicPublishAsync(
-                    exchange: string.Empty,
-                    routingKey: queueName,
+                    exchange: ExchangeName,
+                    routingKey: string.Empty,
                     body: body);
             }
         }
@@ -41,7 +40,7 @@ namespace GeekShopping.PaymentAPI.RabbitMQSender
             {
                 WriteIndented = true
             };
-            var json = JsonSerializer.Serialize<UpdatePaymentResultMessage >((UpdatePaymentResultMessage) message, options);
+            var json = JsonSerializer.Serialize<UpdatePaymentResultMessage>((UpdatePaymentResultMessage)message, options);
             var body = Encoding.UTF8.GetBytes(json);
 
             return body;

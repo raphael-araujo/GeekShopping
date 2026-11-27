@@ -65,7 +65,7 @@ namespace GeekShopping.PaymentAPI.MessageConsumer
 
             try
             {
-                await _rabbitMQMessageSender.SendMessageAsync(paymentResult, "orderpaymentresultqueue");
+                await _rabbitMQMessageSender.SendMessageAsync(paymentResult);
             }
             catch (Exception ex)    
             {

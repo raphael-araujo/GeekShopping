@@ -10,6 +10,8 @@ namespace GeekShopping.OrderAPI.MessageConsumer
         private readonly OrderRepository _repository = repository;
         private IConnection? _connection;
         private IChannel? _channel;
+        private const string ExchangeName = "FanoutPaymentUpdateExchange";
+
         private readonly ConnectionFactory factory = new()
         {
             HostName = "localhost",
@@ -17,18 +19,30 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             Password = "guest"
         };
 
-        protected override async Task<Task> ExecuteAsync(CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             stoppingToken.ThrowIfCancellationRequested();
 
             _connection = await factory.CreateConnectionAsync(stoppingToken);
             _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
-            await _channel.QueueDeclareAsync(
-                queue: "orderpaymentresultqueue",
-                durable: true,
-                exclusive: false,
-                autoDelete: false,
+            await _channel.ExchangeDeclareAsync(
+                exchange: ExchangeName,
+                type: ExchangeType.Fanout,
+                cancellationToken: stoppingToken);
+
+            var queue = await _channel.QueueDeclareAsync(
+                queue: string.Empty,
+                durable: false,
+                exclusive: true,
+                autoDelete: true,
                 arguments: null,
+                cancellationToken: stoppingToken);
+            var queueName = queue.QueueName;
+
+            await _channel.QueueBindAsync(
+                queue: queueName,
+                exchange: ExchangeName,
+                "",
                 cancellationToken: stoppingToken);
 
             var consumer = new AsyncEventingBasicConsumer(_channel);
@@ -41,13 +55,12 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             };
 
             await _channel.BasicConsumeAsync(
-                queue: "orderpaymentresultqueue",
+                queue: queueName,
                 autoAck: false,
                 consumer: consumer,
-                cancellationToken: stoppingToken
-            );
+                cancellationToken: stoppingToken);
 
-            return Task.CompletedTask;
+            await Task.Delay(Timeout.Infinite, stoppingToken);
         }
 
         private async Task UpdatePaymentStatus(UpdatePaymentResultVO updatePaymentResult)

@@ -10,7 +10,8 @@ namespace GeekShopping.Email.MessageConsumer
         private readonly EmailRepository _repository = repository;
         private IConnection? _connection;
         private IChannel? _channel;
-        private const string ExchangeName = "FanoutPaymentUpdateExchange";
+        private const string ExchangeName = "DirectPaymentUpdateExchange";
+        private const string PaymentEmailUpdateQueueName = "PaymentEmailUpdateQueueName";
 
         private readonly ConnectionFactory factory = new()
         {
@@ -25,24 +26,25 @@ namespace GeekShopping.Email.MessageConsumer
 
             _connection = await factory.CreateConnectionAsync(stoppingToken);
             _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
+
             await _channel.ExchangeDeclareAsync(
                 exchange: ExchangeName,
-                type: ExchangeType.Fanout,
+                type: ExchangeType.Direct,
+                durable: true,
                 cancellationToken: stoppingToken);
 
-            var queue = await _channel.QueueDeclareAsync(
-                queue: string.Empty,
-                durable: false,
-                exclusive: true,
-                autoDelete: true,
+            await _channel.QueueDeclareAsync(
+                queue: PaymentEmailUpdateQueueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
                 arguments: null,
                 cancellationToken: stoppingToken);
-            var queueName = queue.QueueName;
 
             await _channel.QueueBindAsync(
-                queue: queueName,
+                queue: PaymentEmailUpdateQueueName,
                 exchange: ExchangeName,
-                "",
+                routingKey: "PaymentEmail",
                 cancellationToken: stoppingToken);
 
             var consumer = new AsyncEventingBasicConsumer(_channel);
@@ -55,7 +57,7 @@ namespace GeekShopping.Email.MessageConsumer
             };
 
             await _channel.BasicConsumeAsync(
-                queue: queueName,
+                queue: PaymentEmailUpdateQueueName,
                 autoAck: false,
                 consumer: consumer,
                 cancellationToken: stoppingToken);

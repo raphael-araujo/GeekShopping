@@ -10,7 +10,8 @@ namespace GeekShopping.OrderAPI.MessageConsumer
         private readonly OrderRepository _repository = repository;
         private IConnection? _connection;
         private IChannel? _channel;
-        private const string ExchangeName = "FanoutPaymentUpdateExchange";
+        private const string ExchangeName = "DirectPaymentUpdateExchange";
+        private const string PaymentOrderUpdateQueueName = "PaymentOrderUpdateQueueName";
 
         private readonly ConnectionFactory factory = new()
         {
@@ -27,22 +28,22 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
             await _channel.ExchangeDeclareAsync(
                 exchange: ExchangeName,
-                type: ExchangeType.Fanout,
+                type: ExchangeType.Direct,
+                durable: true,
                 cancellationToken: stoppingToken);
 
             var queue = await _channel.QueueDeclareAsync(
-                queue: string.Empty,
-                durable: false,
-                exclusive: true,
-                autoDelete: true,
+                queue: PaymentOrderUpdateQueueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
                 arguments: null,
                 cancellationToken: stoppingToken);
-            var queueName = queue.QueueName;
 
             await _channel.QueueBindAsync(
-                queue: queueName,
+                queue: PaymentOrderUpdateQueueName,
                 exchange: ExchangeName,
-                "",
+                "PaymentOrder",
                 cancellationToken: stoppingToken);
 
             var consumer = new AsyncEventingBasicConsumer(_channel);
@@ -55,7 +56,7 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             };
 
             await _channel.BasicConsumeAsync(
-                queue: queueName,
+                queue: PaymentOrderUpdateQueueName,
                 autoAck: false,
                 consumer: consumer,
                 cancellationToken: stoppingToken);

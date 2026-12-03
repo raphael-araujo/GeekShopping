@@ -12,7 +12,9 @@ namespace GeekShopping.PaymentAPI.RabbitMQSender
         private readonly string _userName = "guest";
         private readonly string _password = "guest";
         private IConnection? _connection;
-        private const string ExchangeName = "FanoutPaymentUpdateExchange";
+        private const string ExchangeName = "DirectPaymentUpdateExchange";
+        private const string PaymentEmailUpdateQueueName = "PaymentEmailUpdateQueueName";
+        private const string PaymentOrderUpdateQueueName = "PaymentOrderUpdateQueueName";
 
         public async Task SendMessageAsync(BaseMessage message)
         {
@@ -22,15 +24,19 @@ namespace GeekShopping.PaymentAPI.RabbitMQSender
 
                 await channel.ExchangeDeclareAsync(
                     exchange: ExchangeName,
-                    type: ExchangeType.Fanout,
-                    durable: false);
+                    type: ExchangeType.Direct,
+                    durable: true);
+
+                await channel.QueueDeclareAsync(PaymentEmailUpdateQueueName, durable: true, exclusive: false, autoDelete: false, arguments: null);
+                await channel.QueueDeclareAsync(PaymentOrderUpdateQueueName, durable: true, exclusive: false, autoDelete: false, arguments: null);
+
+                await channel.QueueBindAsync(PaymentEmailUpdateQueueName, ExchangeName, routingKey: "PaymentEmail");
+                await channel.QueueBindAsync(PaymentOrderUpdateQueueName, ExchangeName, routingKey: "PaymentOrder");
 
                 byte[] body = GetMessageAsByteArray(message);
 
-                await channel.BasicPublishAsync(
-                    exchange: ExchangeName,
-                    routingKey: string.Empty,
-                    body: body);
+                await channel.BasicPublishAsync(exchange: ExchangeName, routingKey: "PaymentEmail", body: body);
+                await channel.BasicPublishAsync(exchange: ExchangeName, routingKey: "PaymentOrder", body: body);
             }
         }
 

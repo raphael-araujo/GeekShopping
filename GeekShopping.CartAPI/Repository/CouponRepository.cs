@@ -14,9 +14,9 @@ namespace GeekShopping.CartAPI.Repository
             var response = await _httpClient.GetAsync($"api/v1/coupon/{couponCode}");
             var content = await response.Content.ReadAsStringAsync();
 
-            if (response.StatusCode != HttpStatusCode.OK) 
+            if (response.StatusCode != HttpStatusCode.OK)
                 return new CouponVO();
-            
+
             return JsonSerializer.Deserialize<CouponVO>(content, new JsonSerializerOptions
             { PropertyNameCaseInsensitive = true });
 

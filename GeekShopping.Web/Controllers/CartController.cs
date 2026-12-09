@@ -6,9 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GeekShopping.Web.Controllers
 {
-    public class CartController(IProductService productService, ICartService cartService, ICouponService couponService) : Controller
+    public class CartController(ICartService cartService, ICouponService couponService) : Controller
     {
-        private readonly IProductService _productService = productService;
         private readonly ICartService _cartService = cartService;
         private readonly ICouponService _couponService = couponService;
 

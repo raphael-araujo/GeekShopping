@@ -13,7 +13,7 @@ namespace GeekShopping.Web.Models
 
         [Range(1, 100)]
         public int Count { get; set; } = 1;
-        
+
         public string SubstringName()
         {
             if (Name.Length < 24)

@@ -26,7 +26,7 @@ namespace GeekShopping.OrderAPI.Model
 
         [Column("purchase_date")]
         public DateTime PurchaseDate { get; set; }
-        
+
         [Column("order_time")]
         public DateTime? OrderTime { get; set; }
 

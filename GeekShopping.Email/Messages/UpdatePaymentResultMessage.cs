@@ -1,6 +1,6 @@
 ﻿namespace GeekShopping.Email.Messages
 {
-    public class UpdatePaymentResultMessage 
+    public class UpdatePaymentResultMessage
     {
         public long OrderId { get; set; }
         public bool Status { get; set; }

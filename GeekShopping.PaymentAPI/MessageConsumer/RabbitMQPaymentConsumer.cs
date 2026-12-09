@@ -67,7 +67,7 @@ namespace GeekShopping.PaymentAPI.MessageConsumer
             {
                 await _rabbitMQMessageSender.SendMessageAsync(paymentResult);
             }
-            catch (Exception ex)    
+            catch (Exception ex)
             {
                 // Log the exception or handle it as needed
                 throw new Exception("Could not send message to RabbitMQ", ex);

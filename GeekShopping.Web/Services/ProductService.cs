@@ -31,7 +31,7 @@ namespace GeekShopping.Web.Services
             if (response.IsSuccessStatusCode)
                 return await response.ReadContentAs<ProductViewModel>();
             else throw new ApplicationException($"Something went wrong calling the API: {response.ReasonPhrase}");
-            
+
         }
 
         public async Task<ProductViewModel> UpdateProduct(long id, ProductViewModel product, string token)

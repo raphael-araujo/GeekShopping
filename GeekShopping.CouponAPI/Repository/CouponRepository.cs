@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using GeekShopping.CouponAPI.Data.ValueObjects;
-using GeekShopping.CouponAPI.Model;
 using GeekShopping.CouponAPI.Model.Context;
 using Microsoft.EntityFrameworkCore;
 

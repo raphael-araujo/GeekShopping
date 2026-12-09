@@ -2,6 +2,9 @@
   <Folder Name="/FrontEnd/">
     <Project Path="GeekShopping.Web/GeekShopping.Web.csproj" />
   </Folder>
+  <Folder Name="/Gateway/">
+    <Project Path="GeekShopping.APIGateway/GeekShopping.APIGateway.csproj" Id="b50bab1d-b406-4e49-a479-c8a976d55d6b" />
+  </Folder>
   <Folder Name="/Integration/">
     <Project Path="GeekShopping.MessageBus/GeekShopping.MessageBus.csproj" Id="74d8febc-be56-4bd8-ae8e-e74b6b7b462d" />
   </Folder>

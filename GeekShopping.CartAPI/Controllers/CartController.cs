@@ -36,8 +36,8 @@ namespace GeekShopping.CartAPI.Controllers
             return Ok(addedCart);
         }
 
-        [HttpPut("update-cart/{id}")]
-        public async Task<ActionResult<CartVO>> UpdateCart(long id, [FromBody] CartVO cartVo)
+        [HttpPut("update-cart")]
+        public async Task<ActionResult<CartVO>> UpdateCart([FromBody] CartVO cartVo)
         {
             if (cartVo == null)
                 return BadRequest();

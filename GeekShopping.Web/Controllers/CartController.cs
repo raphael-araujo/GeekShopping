@@ -37,6 +37,15 @@ namespace GeekShopping.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> Checkout(CartViewModel model)
         {
+            if (model.CartHeader is null)
+            {
+                ModelState.AddModelError("CartHeader", "Checkout information is required.");
+                return View(await FindUserCart());
+            }
+
+            if (!ModelState.IsValid)
+                return View(await FindUserCart());
+
             var token = await HttpContext.GetTokenAsync("access_token");
             var response = await _cartService.Checkout(model.CartHeader, token);
 

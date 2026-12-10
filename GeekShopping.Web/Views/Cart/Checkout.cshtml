@@ -13,6 +13,7 @@
         <input asp-for="CartHeader.CouponCode" hidden />
         <input asp-for="CartHeader.DiscountAmount" hidden />
         <input asp-for="CartHeader.PurchaseAmount" hidden />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <div>
             <span style="font-size:25px;" class="text-warning">Enter details and place order:</span>
             <br />
@@ -24,30 +25,37 @@
                         <div class="col-12">
                             <label class="col-form-label">First Name:</label>
                             <input asp-for="CartHeader.FirstName" class="form-control" />
+                            <span asp-validation-for="CartHeader.FirstName" class="text-danger"></span>
                         </div>
                         <div class="col-12">
                             <label class="col-form-label">Last Name:</label>
                             <input asp-for="CartHeader.LastName" class="form-control" />
+                            <span asp-validation-for="CartHeader.LastName" class="text-danger"></span>
                         </div>
                         <div class="col-12">
                             <label class="col-form-label">E-mail:</label>
                             <input asp-for="CartHeader.Email" class="form-control" />
+                            <span asp-validation-for="CartHeader.Email" class="text-danger"></span>
                         </div>
                         <div class="col-12">
                             <label class="col-form-label">Phone Number:</label>
                             <input asp-for="CartHeader.Phone" class="form-control" />
+                            <span asp-validation-for="CartHeader.Phone" class="text-danger"></span>
                         </div>
                         <div class="col-12">
                             <label class="col-form-label">Card Number:</label>
                             <input asp-for="CartHeader.CardNumber" class="form-control" />
+                            <span asp-validation-for="CartHeader.CardNumber" class="text-danger"></span>
                         </div>
                         <div class="col-12">
                             <label class="col-form-label">CVV:</label>
                             <input asp-for="CartHeader.CVV" class="form-control" />
+                            <span asp-validation-for="CartHeader.CVV" class="text-danger"></span>
                         </div>
                         <div class="col-12 pb-4">
                             <label class="col-form-label">Expiry:</label>
                             <input asp-for="CartHeader.ExpiryMonthYear" placeholder="MMYY" class="form-control" />
+                            <span asp-validation-for="CartHeader.ExpiryMonthYear" class="text-danger"></span>
                         </div>
                     </div>
                 </div>
@@ -115,4 +123,8 @@
             </div>
         </div>
     </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

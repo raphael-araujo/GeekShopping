@@ -4,12 +4,14 @@ using GeekShopping.OrderAPI.RabbitMQSender;
 using GeekShopping.OrderAPI.Repository;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using System.ComponentModel.DataAnnotations;
 
 namespace GeekShopping.OrderAPI.MessageConsumer
 {
-    public class RabbitMQCheckoutConsumer(OrderRepository repository, IRabbitMQMessageSender rabbitMQMessageSender) : BackgroundService
+    public class RabbitMQCheckoutConsumer(OrderRepository repository, IRabbitMQMessageSender rabbitMQMessageSender, ILogger<RabbitMQCheckoutConsumer> logger) : BackgroundService
     {
         private readonly OrderRepository _repository = repository;
+        private readonly ILogger<RabbitMQCheckoutConsumer> _logger = logger;
         private IConnection? _connection;
         private IChannel? _channel;
         private readonly IRabbitMQMessageSender _rabbitMQMessageSender = rabbitMQMessageSender;
@@ -39,7 +41,25 @@ namespace GeekShopping.OrderAPI.MessageConsumer
             {
                 var content = System.Text.Encoding.UTF8.GetString(eventArgs.Body.ToArray());
                 CheckoutHeaderVO? checkoutHeader = System.Text.Json.JsonSerializer.Deserialize<CheckoutHeaderVO>(content);
-                ProcessOrder(checkoutHeader).GetAwaiter().GetResult();
+
+                if (checkoutHeader == null)
+                {
+                    _logger.LogWarning("Received an empty checkout message; rejecting it.");
+                    await _channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+                    return;
+                }
+
+                try
+                {
+                    await ProcessOrder(checkoutHeader);
+                }
+                catch (ValidationException ex)
+                {
+                    _logger.LogWarning(ex, "Received an invalid checkout message; rejecting it.");
+                    await _channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+                    return;
+                }
+
                 await _channel.BasicAckAsync(eventArgs.DeliveryTag, false);
             };
 
@@ -55,6 +75,8 @@ namespace GeekShopping.OrderAPI.MessageConsumer
 
         private async Task ProcessOrder(CheckoutHeaderVO checkoutHeader)
         {
+            Validator.ValidateObject(checkoutHeader, new ValidationContext(checkoutHeader), validateAllProperties: true);
+
             OrderHeader order = new()
             {
                 UserId = checkoutHeader.UserId,

@@ -20,4 +20,14 @@
     <Project Path="GeekShopping.PaymentAPI/GeekShopping.PaymentAPI.csproj" Id="c3d5a9f6-372a-4c6e-97d3-8a23303fd821" />
     <Project Path="GeekShopping.ProductAPI/GeekShopping.ProductAPI.csproj" Id="554f5496-54eb-4eae-a089-3948cf4db454" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="GeekShopping.CartAPI.Tests/GeekShopping.CartAPI.Tests.csproj" Id="608faba6-2609-4c7e-9901-533445286d4a" />
+    <Project Path="GeekShopping.CouponAPI.Tests/GeekShopping.CouponAPI.Tests.csproj" Id="88a34167-bbf7-4b40-bed0-63d3f8e3a15e" />
+    <Project Path="GeekShopping.Email.Tests/GeekShopping.Email.Tests.csproj" Id="83e189c4-27e2-4f44-a4ac-75caa421ad2d" />
+    <Project Path="GeekShopping.IdentityServer.Tests/GeekShopping.IdentityServer.Tests.csproj" Id="3f670986-8ed8-41bd-a2bd-3aab61f6e1e8" />
+    <Project Path="GeekShopping.OrderAPI.Tests/GeekShopping.OrderAPI.Tests.csproj" Id="fbe06adc-1477-46e5-b7ce-c77504915f37" />
+    <Project Path="GeekShopping.PaymentAPI.Tests/GeekShopping.PaymentAPI.Tests.csproj" Id="65adc570-40ed-4b42-a9de-b8acd5e7c177" />
+    <Project Path="GeekShopping.ProductAPI.Tests/GeekShopping.ProductAPI.Tests.csproj" Id="844de235-f349-42b9-8cc5-9ffc879549cc" />
+    <Project Path="GeekShopping.Web.Tests/GeekShopping.Web.Tests.csproj" Id="575a4ea2-1d54-408e-b612-096a25009a38" />
+  </Folder>
 </Solution>

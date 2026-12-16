@@ -52,7 +52,7 @@ namespace GeekShopping.PaymentAPI.MessageConsumer
             return Task.CompletedTask;
         }
 
-        private async Task ProcessPayment(PaymentMessage paymentMessage)
+        internal async Task ProcessPayment(PaymentMessage paymentMessage)
         {
             var result = _processPayment.PaymentProcessor();
 

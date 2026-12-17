@@ -1,6 +1,6 @@
 # GeekShopping
 
-Aplicação de comércio eletrônico em **ASP.NET Core .NET 10**, organizada como microsserviços.
+Aplicação de e-commerce em **ASP.NET Core .NET 10**, organizada como microsserviços.
 
 ## Arquitetura
 
@@ -139,7 +139,7 @@ Acesse:
 ## Testes
 
 ```bash
-dotnet test GeekShoping.slnx
+dotnet test GeekShopping.slnx
 ```
 
 ## Estrutura
